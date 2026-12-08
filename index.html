@@ -4,9 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rock Paper Scissors</title>
-    <script src="app.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
 </head>
 <body>
-    
+    <div class="score-board">
+        <div class="score-label left">HUMAN</div>
+        <div class="score">0 - 0</div>
+        <div class="score-label right">COMPUTER</div>
+    </div>
+    <div class="container">
+        <button class="button-rock">ROCK</button>
+        <button class="button-paper">PAPER</button>
+        <button class="button-scissors">SCISSORS</button>
+    </div>
+    <div class="choice-display">
+        <img class="human" src="https://static.thenounproject.com/png/rock-icon-7439634-512.png" alt="" height="200" width="200">
+        VS
+        <img class="computer" src="https://static.thenounproject.com/png/rock-icon-7439634-512.png" alt="" height="200" width="200">
+    </div>
+    <div class="results">PICK TO START!</div>
 </body>
 </html>

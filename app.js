@@ -1,24 +1,18 @@
+let humanScore = 0;
+let computerScore = 0;
+let gameFinished = false;
+
+const rockButton = document.querySelector(".button-rock");
+const paperButton = document.querySelector(".button-paper");
+const scissorsButton = document.querySelector(".button-scissors");
+
+const score = document.querySelector(".score");
+const result = document.querySelector(".results");
+const humanImg = document.querySelector(".choice-display .human");
+const computerImg = document.querySelector(".choice-display .computer");
+
 function getComputerChoice() {
   return choice = Math.floor(Math.random() * 3);
-}
-
-function getHumanChoice() {
-  let choice = prompt("Enter your choice (Rock, Paper, or Scissors):").toLowerCase();  
-  let value;
-
-  switch (choice) {
-    case "rock":
-      value = 0;
-      break;
-    case "paper":
-      value = 1;
-      break;
-    case "scissors":
-      value = 2;
-      break;
-  }
-
-  return value;
 }
 
 function getChoiceFromValue(value) {
@@ -39,42 +33,100 @@ function getChoiceFromValue(value) {
   return choice;
 }
 
-function playGame() {
-  let humanScore = 0;
-  let computerScore = 0;
-  
-  function playRound(humanChoice, computerChoice) {
-    let humanChoiceStr = getChoiceFromValue(humanChoice);
-    let computerChoiceStr = getChoiceFromValue(computerChoice);
+function getImgSrc(choice) {
+  let src;
 
-    // If humanChoice is above computerChoice
-    if (((humanChoice - 1 + 3) % 3) === computerChoice) {
-      console.log(`You Win! ${humanChoiceStr} beats ${computerChoiceStr}`);
-      humanScore++;
-
-    // If humanChoice is below computerChoice
-    } else if (((humanChoice + 1) % 3) === computerChoice) {
-      console.log(`You Lose! ${humanChoiceStr} loses to ${computerChoiceStr}`);
-      computerScore++;
-
-    } else {
-      console.log(`Tie! You picked ${humanChoiceStr} and Computer picked ${computerChoiceStr}`);
-    }
+  switch (choice) {
+    case 0:
+      src = "https://static.thenounproject.com/png/rock-icon-7439634-512.png";
+      break;
+    case 1:
+      src = "https://static.thenounproject.com/png/paper-icon-7439635-512.png";
+      break;
+    case 2:
+      src = "https://static.thenounproject.com/png/scissor-icon-7439620-512.png";
+      break;
   }
 
-  for (let i = 0; i < 5; i++) {
-    playRound(getHumanChoice(), getComputerChoice());
-    console.log(`Human: ${humanScore} | Computer: ${computerScore}`);
-    console.log();
-  }
+  return src;
+}
 
-  if (humanScore > computerScore) {
-    console.log("You win the game!");
-  } else if (humanScore < computerScore) {
-    console.log("You lost the game!");
+function playRound(humanChoice, computerChoice) {
+  let humanChoiceStr = getChoiceFromValue(humanChoice);
+  let computerChoiceStr = getChoiceFromValue(computerChoice);
+
+  humanImg.classList.remove("winner", "loser");
+  computerImg.classList.remove("winner", "loser");
+
+  humanImg.src = getImgSrc(humanChoice);
+  computerImg.src = getImgSrc(computerChoice);
+  let humanImgBg;
+  let computerImgBg;
+
+  // If humanChoice is above computerChoice
+  if (((humanChoice - 1 + 3) % 3) === computerChoice) {
+    result.textContent = `HUMAN WINS`;
+    humanImgBg = "winner";
+    computerImgBg = "loser";
+    humanScore++;
+
+  // If humanChoice is below computerChoice
+  } else if (((humanChoice + 1) % 3) === computerChoice) {
+    result.textContent = `COMPUTER WINS`;
+    humanImgBg = "loser";
+    computerImgBg = "winner";
+    computerScore++;
+
   } else {
-    console.log("The game is tied!");
+    result.textContent = `TIE`;
+  }
+
+  humanImg.classList.add(humanImgBg);
+  computerImg.classList.add(computerImgBg);
+  score.textContent = `${humanScore} - ${computerScore}`;
+
+  if (humanScore >= 5 || computerScore >= 5) {
+    gameFinished = true;
+    result.textContent = (humanScore > computerScore) ? "YOU WON THE GAME!" : "YOU LOST THE GAME!";
+
+    const body = document.querySelector("body");
+    const resetContainer = document.createElement("div");
+    const resetButton = document.createElement("button");
+
+    resetContainer.classList.add("reset-container");
+
+    resetButton.textContent = "RESET";
+    resetButton.classList.add("reset-button");
+    resetButton.addEventListener("click", e => {
+      if (!gameFinished) return;
+      humanScore = 0;
+      computerScore = 0;
+
+      score.textContent = `${humanScore} - ${computerScore}`;
+      humanImg.src = getImgSrc(0);
+      computerImg.src = getImgSrc(0);
+      humanImg.classList.remove("winner", "loser");
+      computerImg.classList.remove("winner", "loser");
+
+      result.textContent = "NEW GAME STARTED!";
+      body.removeChild(resetContainer);
+      gameFinished = false;
+    });
+    
+    resetContainer.appendChild(resetButton);
+    body.appendChild(resetContainer);
   }
 }
 
-playGame();
+rockButton.addEventListener("click", e => {
+  if (gameFinished) return;
+  playRound(0, getComputerChoice());
+});
+paperButton.addEventListener("click", e => {
+  if (gameFinished) return;
+  playRound(1, getComputerChoice());
+});
+scissorsButton.addEventListener("click", e => {
+  if (gameFinished) return;
+  playRound(2, getComputerChoice());
+});
